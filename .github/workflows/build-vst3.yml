@@ -1,0 +1,29 @@
+name: Build DeeSpeaker Array VST3
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target DeeSpeakerArray_VST3 --parallel 2
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeeSpeaker-Array-Windows-VST3
+          path: build/DeeSpeakerArray_artefacts/Release/VST3/DeeSpeaker Array.vst3
+          if-no-files-found: error
